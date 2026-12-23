@@ -1,184 +1,62 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>2-Spieler Arena – 10 Minispiele</title>
-<style>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2-Spieler Arena</title><style>
 *{box-sizing:border-box;font-family:-apple-system,sans-serif;user-select:none;-webkit-user-select:none}
 body,html{margin:0;padding:0;height:100%;overflow:hidden;background:#090d16;color:#fff}
-.scr{display:none;height:100%;flex-direction:column}
-.scr.on{display:flex}
-.menu{padding:14px;justify-content:space-between;overflow-y:auto;max-width:500px;margin:0 auto;width:100%}
-h1{margin:0;font-size:1.5rem;text-align:center;color:#c084fc}
-.sb{display:flex;justify-content:space-around;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:8px;margin:10px 0;text-align:center}
-.sb span{display:block;font-size:.7rem;color:#94a3b8;font-weight:700}
-.sb strong{font-size:1.5rem;color:#fbbf24}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer}
-.card:active{transform:scale(.96);border-color:#a855f7}
-.card b{display:block;font-size:.88rem;margin-top:2px}
-.card small{display:block;font-size:.7rem;color:#94a3b8}
-.fbtns{display:flex;gap:8px;margin-top:10px}
-.fbtn{flex:1;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:.85rem;text-align:center;text-decoration:none;cursor:pointer}
+.scr{display:none;height:100%;flex-direction:column}.scr.on{display:flex}
+.menu{padding:16px;justify-content:space-between;max-width:460px;margin:0 auto;width:100%}
+h1{margin:0;font-size:1.55rem;text-align:center;color:#c084fc}
+.sb{display:flex;justify-content:space-around;background:#1e293b;border-radius:12px;padding:10px;margin:12px 0;text-align:center}
+.sb span{display:block;font-size:.72rem;color:#94a3b8;font-weight:700}.sb strong{font-size:1.6rem;color:#fbbf24}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer}
+.card b{display:block;font-size:.95rem}.card small{display:block;font-size:.75rem;color:#94a3b8;margin-top:3px}
+.fbtns{display:flex;gap:8px;margin-top:12px}.fbtn{flex:1;padding:11px;border-radius:10px;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:.85rem;text-align:center;text-decoration:none;cursor:pointer}
 .pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden}
 .p2{transform:rotate(180deg);border-bottom:2px solid #1e293b}
 .c-idle{background:#111827}.c-wait{background:#991b1b}.c-go{background:#10b981;color:#052e16}.c-win{background:#2563eb}.c-lose{background:#1e293b;opacity:.7}
-.big{font-size:2rem;font-weight:900;line-height:1.1}
-.mid{font-size:1.15rem;font-weight:800;margin-top:4px}
-.sml{font-size:.85rem;opacity:.85;margin-top:4px;font-weight:600}
-.bar{height:48px;background:#0f172a;border-top:1px solid #334155;border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-.bbtn{background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 12px;border-radius:8px;font-weight:800;font-size:.82rem;cursor:pointer}
-.bgo{background:linear-gradient(135deg,#8b5cf6,#ec4899);border:none}
-.row{display:flex;gap:8px;margin-top:10px;width:100%;max-width:300px;justify-content:center}
-.gbtn{flex:1;padding:12px 6px;background:#1e293b;border:2px solid #475569;color:#fff;border-radius:10px;font-size:1.1rem;font-weight:800}
-.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:250px;margin-top:8px}
-.nbtn{padding:11px;background:#1e293b;border:2px solid #475569;color:#fff;border-radius:10px;font-size:1.15rem;font-weight:900}
-.nbtn.done{background:#10b981;border-color:#10b981;color:#052e16}
-.trk{width:85%;max-width:280px;height:26px;background:#1e293b;border-radius:13px;position:relative;overflow:hidden;border:2px solid #475569;margin:10px 0}
-.zon{position:absolute;left:42%;width:16%;height:100%;background:#10b981}
-.dot{position:absolute;top:2px;width:18px;height:18px;background:#fbbf24;border-radius:50%}
-</style>
-</head>
-<body>
-<div class="scr menu on" id="mScr">
-  <div>
-    <h1>🎮 2-Spieler Arena (10 Games)</h1>
-    <div class="sb">
-      <div><span>SPIELER 1 (UNTEN)</span><strong id="t1">0</strong></div>
-      <div><span>SPIELER 2 (OBEN)</span><strong id="t2">0</strong></div>
-    </div>
-    <div class="grid" id="gGrid"></div>
-  </div>
-  <div class="fbtns">
-    <button class="fbtn" id="rstBtn">🔄 Reset</button>
-    <a class="fbtn" href="https://buymeacoffee.com" target="_blank">☕ Support</a>
-  </div>
-</div>
-
-<div class="scr" id="gScr">
-  <div class="pad p2 c-idle" id="p2"></div>
-  <div class="bar">
-    <button class="bbtn" id="backBtn">⬅ Menü</button>
-    <span id="gTit" style="font-weight:800;font-size:.85rem;color:#cbd5e1">SPIEL</span>
-    <button class="bbtn bgo" id="actBtn">▶ START</button>
-  </div>
-  <div class="pad p1 c-idle" id="p1"></div>
-</div>
-
+.big{font-size:2rem;font-weight:900}.mid{font-size:1.15rem;font-weight:800;margin-top:4px}.sml{font-size:.85rem;opacity:.85;margin-top:4px}
+.bar{height:48px;background:#0f172a;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.bbtn{background:#1e293b;color:#fff;padding:7px 13px;border-radius:8px;font-weight:800;font-size:.82rem;cursor:pointer}.bgo{background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+.row{display:flex;gap:8px;margin-top:10px;width:100%;max-width:290px}.opt{flex:1;padding:12px 5px;background:#1e293b;border:2px solid #475569;color:#fff;border-radius:10px;font-size:1.15rem;font-weight:800;cursor:pointer}
+.trk{width:85%;max-width:260px;height:24px;background:#1e293b;border-radius:12px;position:relative;overflow:hidden;border:2px solid #475569;margin:8px 0}
+.zon{position:absolute;left:42%;width:16%;height:100%;background:#10b981}.dot{position:absolute;top:1px;width:18px;height:18px;background:#fbbf24;border-radius:50%}
+</style></head><body>
+<div class="scr menu on" id="mScr"><div><h1>🎮 2-Spieler Arena (6 Games)</h1>
+<div class="sb"><div><span>SPIELER 1</span><strong id="t1">0</strong></div><div><span>SPIELER 2</span><strong id="t2">0</strong></div></div>
+<div class="grid" id="gGrid"></div></div>
+<div class="fbtns"><div class="fbtn" id="rstBtn">🔄 Reset</div><a class="fbtn" href="https://buymeacoffee.com" target="_blank">☕ Support</a></div></div>
+<div class="scr" id="gScr"><div class="pad p2 c-idle" id="p2"></div>
+<div class="bar"><div class="bbtn" id="backBtn">⬅ Menü</div><span id="gTit" style="font-weight:800;font-size:.85rem">SPIEL</span><div class="bbtn bgo" id="actBtn">▶ START</div></div>
+<div class="pad p1 c-idle" id="p1"></div></div>
 <script>
-const list = [
-  ['react','⚡ 1. Reaktion','Tippe bei Grün!'],
-  ['tap','👆 2. Tap-Battle','10s Dauerklicken'],
-  ['timer','⏱️ 3. Blind-Timer','Stoppe bei 5,00s'],
-  ['math','🧮 4. Blitz-Mathe','Schnell rechnen'],
-  ['color','🎨 5. Farb-Falle','Wort = Farbe?'],
-  ['nums','🔢 6. Zahlen-Jagd','1 bis 6 tippen'],
-  ['rps','✊ 7. Schere Stein','Geheim wählen'],
-  ['bomb','💣 8. Bombe','Schieb sie weg!'],
-  ['mem','🧠 9. Memory','Code merken'],
-  ['target','🎯 10. Ziel-Treffer','Triff die Mitte!']
-];
-const gGrid = document.getElementById('gGrid');
-list.forEach(x => {
-  const d = document.createElement('div');
-  d.className = 'card';
-  d.innerHTML = `<b>${x[1]}</b><small>${x[2]}</small>`;
-  d.onclick = () => openG(x[0], x[1]);
-  gGrid.appendChild(d);
-});
-
-let cur='', ph='idle', s1=0, s2=0, tmr=null, iv=null, raf=null, st=0, ac=null;
-let tp1=0, tp2=0, sp1=null, sp2=null, ans=0, cm=false, nx1=1, nx2=1, rp1='', rp2='', bh=1, mc='', dp=0, dd=1;
-const p1=document.getElementById('p1'), p2=document.getElementById('p2'), act=document.getElementById('actBtn');
-
+const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;if(p)p.appendChild(e);return e};
+[['react','⚡ 1. Reaktion','Tippe bei Grün'],['tap','👆 2. Tap-Battle','10s Klicken'],['timer','⏱️ 3. Blind-Timer','Stopp bei 5,0s'],['math','🧮 4. Blitz-Mathe','Rechne schnell'],['bomb','💣 5. Bombe','Schieb sie weg'],['target','🎯 6. Ziel-Treffer','Triff die Mitte']].forEach(x=>{const d=el('div','card','',document.getElementById('gGrid'));el('b','',x[1],d);el('small','',x[2],d);d.onclick=()=>openG(x[0],x[1])});
+let cur='',ph='idle',s1=0,s2=0,tmr=0,iv=0,raf=0,st=0,ac=0,tp1=0,tp2=0,sp1=null,sp2=null,ans=0,bh=1,dp=0,dd=1;
+const p1=document.getElementById('p1'),p2=document.getElementById('p2'),act=document.getElementById('actBtn');
 function bp(f,d){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function clr(){clearTimeout(tmr);clearInterval(iv);cancelAnimationFrame(raf)}
-function setP(c,h1,h2){p1.className='pad p1 '+c;p2.className='pad p2 '+c;p1.innerHTML=h1;p2.innerHTML=h2||h1}
-function win(w,h1,h2){
-  clr();ph='idle';bp(880,.25);act.style.visibility='visible';act.textContent='🔄 NOCHMAL';
-  if(w===1){s1++;document.getElementById('t1').textContent=s1}
-  if(w===2){s2++;document.getElementById('t2').textContent=s2}
-  p1.className='pad p1 '+(w===1?'c-win':(w===2?'c-lose':'c-idle'));
-  p2.className='pad p2 '+(w===2?'c-win':(w===1?'c-lose':'c-idle'));
-  p1.innerHTML=h1;p2.innerHTML=h2||h1;
-}
-document.getElementById('rstBtn').onclick=()=>{s1=0;s2=0;document.getElementById('t1').textContent=0;document.getElementById('t2').textContent=0};
+function msg(pad,c,b,m,s){pad.className='pad '+(pad===p1?'p1 ':'p2 ')+c;pad.innerHTML='';if(b)el('div','big',b,pad);if(m)el('div','mid',m,pad);if(s)el('div','sml',s,pad)}
+function both(c,b,m,s){msg(p1,c,b,m,s);msg(p2,c,b,m,s)}
+function win(w,b1,m1,b2,m2){clr();ph='idle';bp(880,.2);act.style.visibility='visible';act.textContent='🔄 NOCHMAL';if(w===1)document.getElementById('t1').textContent=++s1;if(w===2)document.getElementById('t2').textContent=++s2;msg(p1,w===1?'c-win':(w===2?'c-lose':'c-idle'),b1,m1);msg(p2,w===2?'c-win':(w===1?'c-lose':'c-idle'),b2||b1,m2||m1)}
+document.getElementById('rstBtn').onclick=()=>{s1=s2=0;document.getElementById('t1').textContent=document.getElementById('t2').textContent=0};
 document.getElementById('backBtn').onclick=()=>{clr();ph='idle';document.getElementById('gScr').classList.remove('on');document.getElementById('mScr').classList.add('on')};
-
-function openG(g,t){
-  cur=g;ph='idle';clr();document.getElementById('mScr').classList.remove('on');document.getElementById('gScr').classList.add('on');
-  act.style.visibility='visible';act.textContent='▶ START';document.getElementById('gTit').textContent=t;
-  setP('c-idle','<div class="mid">SPIELER 1</div><div class="sml">Tippe auf START</div>','<div class="mid">SPIELER 2</div><div class="sml">Bereit machen...</div>');
-}
-
+function openG(g,t){cur=g;ph='idle';clr();document.getElementById('mScr').classList.remove('on');document.getElementById('gScr').classList.add('on');act.style.visibility='visible';act.textContent='▶ START';document.getElementById('gTit').textContent=t;msg(p1,'c-idle','','SPIELER 1','Tippe START');msg(p2,'c-idle','','SPIELER 2','Bereit!')}
 act.onclick=()=>{
-  clr();act.style.visibility='hidden';
-  if(cur==='react'){
-    ph='wait';bp(300,.1);setP('c-wait','<div class="mid">WARTE AUF GRÜN...</div><div class="sml">Nicht zu früh!</div>');
-    tmr=setTimeout(()=>{ph='go';st=performance.now();bp(880,.2);setP('c-go','<div class="big">JETZT TIPPEN! ⚡</div>')},1500+Math.random()*3000);
-  }else if(cur==='tap'){
-    tp1=0;tp2=0;ph='go';let l=10;bp(600,.1);
-    const rt=()=>setP('c-go',`<div class="big">${tp1}</div><div class="sml">${l.toFixed(1)}s</div>`,`<div class="big">${tp2}</div><div class="sml">${l.toFixed(1)}s</div>`);
-    rt();iv=setInterval(()=>{l-=.1;if(l<=0){const w=tp1>tp2?1:(tp2>tp1?2:0);win(w,`<div class="big">${w===1?'🏆 SIEG':(w===2?'😅 VERLOREN':'🤝 GLEICH')}</div><div class="mid">${tp1}:${tp2}</div>`,`<div class="big">${w===2?'🏆 SIEG':(w===1?'😅 VERLOREN':'🤝 GLEICH')}</div><div class="mid">${tp2}:${tp1}</div>`)}else rt()},100);
-  }else if(cur==='timer'){
-    sp1=null;sp2=null;ph='go';st=performance.now();bp(550,.1);
-    setP('c-wait','<div class="big">5,00 SEK.</div><div class="sml">Tippe wenn 5s um sind!</div>');
-  }else if(cur==='math'){
-    ph='go';bp(650,.1);const a=5+Math.floor(Math.random()*12),b=4+Math.floor(Math.random()*10),m=Math.random()>.5;
-    const q=m?`${a} × ${b}`:`${a+15} + ${b+12}`;ans=m?a*b:a+b+27;
-    const op=[ans,ans+2,ans-3].sort(()=>Math.random()-.5);
-    const h=p=>`<div class="big">${q} = ?</div><div class="row">${op.map(o=>`<button class="gbtn" onclick="pMath(${p},${o})">${o}</button>`).join('')}</div>`;
-    setP('c-idle',h(1),h(2));
-  }else if(cur==='color'){
-    ph='go';bp(600,.1);const cs=[{n:'ROT',c:'#ef4444'},{n:'BLAU',c:'#3b82f6'},{n:'GRÜN',c:'#10b981'},{n:'GELB',c:'#fbbf24'}];
-    const w=cs[Math.floor(Math.random()*4)],c=Math.random()>.45?w:cs[Math.floor(Math.random()*4)];cm=(w.n===c.n);
-    setP('c-idle',`<div class="sml">Stimmt Wort = Farbe?</div><div class="big" style="color:${c.c}">${w.n}</div><div class="sml">Tippe NUR wenn es stimmt!</div>`);
-    tmr=setTimeout(()=>{if(ph==='go')win(0,'<div class="mid">⏱️ ZEIT UM!</div>')},2500);
-  }else if(cur==='nums'){
-    ph='go';nx1=1;nx2=1;bp(650,.1);
-    const mg=p=>{const ar='123456'.split('').sort(()=>Math.random()-.5);return`<div class="sml">1 → 6 tippen!</div><div class="ngrid">${ar.map(n=>`<button class="nbtn" id="n_${p}_${n}" onclick="tNum(${p},${n})">${n}</button>`).join('')}</div>`};
-    setP('c-idle',mg(1),mg(2));
-  }else if(cur==='rps'){
-    ph='go';rp1='';rp2='';bp(600,.1);
-    const h=p=>`<div class="sml">Wähle geheim:</div><div class="row"><button class="gbtn" onclick="pRps(${p},'✊')">✊</button><button class="gbtn" onclick="pRps(${p},'✋')">✋</button><button class="gbtn" onclick="pRps(${p},'✌️')">✌️</button></div>`;
-    setP('c-idle',h(1),h(2));
-  }else if(cur==='bomb'){
-    ph='go';bh=Math.random()>.5?1:2;
-Verwende Code mit Vorsicht.
-window.ub=()=>{p1.className='pad p1 '+(bh===1?'c-wait':'c-idle');p2.className='pad p2 '+(bh===2?'c-wait':'c-idle');p1.innerHTML=bh===1?'💣WEGSCHIEBEN!':'😌 SICHER';p2.innerHTML=bh===2?'💣WEGSCHIEBEN!':'😌 SICHER'};
-window.ub();iv=setInterval(()=>bp(bh===1?420:520,.05),350);
-tmr=setTimeout(()=>{const w=bh===1?2:1;win(w,<div class="big">${w===1?'🏆 ÜBERLEBT':'💥 BOOM!'}</div>,<div class="big">${w===2?'🏆 ÜBERLEBT':'💥 BOOM!'}</div>)},4500+Math.random()*3500);
-}else if(cur==='mem'){
-ph='wait';mc=String(1000+Math.floor(Math.random()*9000));bp(600,.15);
-setP('c-wait',<div class="sml">CODE MERKEN:</div><div class="big" style="letter-spacing:4px">${mc}</div>);
-tmr=setTimeout(()=>{ph='go';bp(800,.1);const op=[mc,String(1000+Math.floor(Math.random()9000)),String(1000+Math.floor(Math.random()9000))].sort(()=>Math.random()-.5);const h=p=><div class="sml">Welcher Code?</div><div class="row">${op.map(o=>${o}).join('')}</div>;setP('c-idle',h(1),h(2))},1500);
-}else if(cur==='target'){
-ph='go';dp=0;dd=1;bp(600,.1);
-const h=p=><div class="sml">Tippe in der grünen Mitte!</div><div class="trk"><div class="zon"></div><div class="dot" id="d_${p}"></div></div>;
-setP('c-idle',h(1),h(2));
-function stp(){dp+=dd2.4;if(dp>=92||dp<=0)dd=-1;const a=document.getElementById('d_1'),b=document.getElementById('d_2');if(a)a.style.left=dp+'%';if(b)b.style.left=dp+'%';if(ph==='go')raf=requestAnimationFrame(stp)}
-raf=requestAnimationFrame(stp);
-}
+clr();act.style.visibility='hidden';
+if(cur==='react'){ph='wait';bp(300,.1);both('c-wait','','WARTE AUF GRÜN','Nicht zu früh!');tmr=setTimeout(()=>{ph='go';st=performance.now();bp(880,.2);both('c-go','JETZT! ⚡')},1500+Math.random()*3000)}
+if(cur==='tap'){tp1=tp2=0;ph='go';let k=100;bp(600,.1);const rt=()=>{msg(p1,'c-go',String(tp1),'',(k/10).toFixed(1)+'s');msg(p2,'c-go',String(tp2),'',(k/10).toFixed(1)+'s')};rt();iv=setInterval(()=>{if(--k===0){const w=tp1===tp2?0:(Math.max(tp1,tp2)===tp1?1:2);win(w,w===1?'🏆 SIEG':(w===2?'😅 VERLOREN':'🤝 GLEICH'),tp1+':'+tp2,w===2?'🏆 SIEG':(w===1?'😅 VERLOREN':'🤝 GLEICH'),tp2+':'+tp1)}else rt()},100)}
+if(cur==='timer'){sp1=sp2=null;ph='go';st=performance.now();bp(550,.1);both('c-wait','5,00s','','Tippe bei 5s!')}
+if(cur==='math'){ph='go';bp(650,.1);const a=5+Math.floor(Math.random()*12),b=4+Math.floor(Math.random()*10),m=Math.random()>.5,q=m?(a+' × '+b):((a+15)+' + '+(b+12));ans=m?a*b:a+b+27;const op=[ans,ans+2,ans-3].sort(()=>Math.random()-.5);[p1,p2].forEach((pd,i)=>{msg(pd,'c-idle',q+' = ?');const r=el('div','row','',pd);op.forEach(o=>{el('div','opt',String(o),r).onclick=()=>{if(cur==='math'&&ph==='go'){const w=o===ans?(i+1):(i===0?2:1);win(w,w===1?'🏆 RICHTIG':'❌ FALSCH','Lösung: '+ans,w===2?'🏆 RICHTIG':'❌ FALSCH','Lösung: '+ans)}}})})}
+if(cur==='bomb'){ph='go';bh=Math.random()>.5?1:2;window.ub=()=>{msg(p1,bh===1?'c-wait':'c-idle',bh===1?'💣':'😌',bh===1?'WEGSCHIEBEN!':'SICHER');msg(p2,bh===2?'c-wait':'c-idle',bh===2?'💣':'😌',bh===2?'WEGSCHIEBEN!':'SICHER')};window.ub();iv=setInterval(()=>bp(bh===1?420:520,.05),350);tmr=setTimeout(()=>{const w=bh===1?2:1;win(w,w===1?'🏆 ÜBERLEBT':'💥 BOOM!','',w===2?'🏆 ÜBERLEBT':'💥 BOOM!','')},4500+Math.random()*3500)}
+if(cur==='target'){ph='go';dp=0;dd=1;bp(600,.1);const ds=[p1,p2].map(pd=>{msg(pd,'c-idle','','','Triff die grüne Mitte!');const tr=el('div','trk','',pd);el('div','zon','',tr);return el('div','dot','',tr)});const stp=()=>{dp+=dd*2.4;if(Math.max(dp,92)===dp||Math.min(dp,0)===dp)dd*=-1;ds.forEach(d=>d.style.left=dp+'%');if(ph==='go')raf=requestAnimationFrame(stp)};raf=requestAnimationFrame(stp)}
 };
-window.pMath=(p,v)=>{if(cur==='math'&&ph==='go'){const w=v===ans?p:(p===1?2:1);win(w,<div class="big">${w===1?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">${ans}</div>,<div class="big">${w===2?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">${ans}</div>)}};
-window.pMem=(p,v)=>{if(cur==='mem'&&ph==='go'){const w=v===mc?p:(p===1?2:1);win(w,<div class="big">${w===1?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">${mc}</div>,<div class="big">${w===2?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">${mc}</div>)}};
-window.tNum=(p,n)=>{if(cur==='nums'&&ph==='go'){const curN=p===1?nx1:nx2;if(n===curN){bp(400+n*70,.05);document.getElementById(n_${p}_${n}).classList.add('done');if(p===1)nx1++;else nx2++;if((p===1?nx1:nx2)>6)win(p,<div class="big">${p===1?'🏆 SCHNELLER':'😅 LANGSAMER'}</div>,<div class="big">${p===2?'🏆 SCHNELLER':'😅 LANGSAMER'}</div>)}else bp(150,.1)}};
-window.pRps=(p,s)=>{if(cur==='rps'&&ph==='go'){if(p===1&&!rp1)rp1=s;if(p===2&&!rp2)rp2=s;bp(650,.08);(p===1?p1:p2).innerHTML='🔒 GEWÄHLT';if(rp1&&rp2){let w=0;if((rp1==='✊'&&rp2==='✌️')||(rp1==='✋'&&rp2==='✊')||(rp1==='✌️'&&rp2==='✋'))w=1;else if(rp1!==rp2)w=2;win(w,<div class="big">${rp1} vs ${rp2}</div><div class="mid">${w===1?'🏆 SIEG':(w===2?'😅 VERLOREN':'🤝 GLEICH')}</div>,<div class="big">${rp2} vs ${rp1}</div><div class="mid">${w===2?'🏆 SIEG':(w===1?'😅 VERLOREN':'🤝 GLEICH')}</div>)}}};
 function hPad(p){
-if(cur==='react'){
-if(ph==='wait')win(p===1?2:1,<div class="big">${p===1?'❌ FEHLSTART':'🏆 PUNKT'}</div>,<div class="big">${p===2?'❌ FEHLSTART':'🏆 PUNKT'}</div>);
-else if(ph==='go'){const ms=Math.round(performance.now()-st);win(p,<div class="big">${p===1?🏆 ${ms}ms:'😅 ZU SPÄT'}</div>,<div class="big">${p===2?🏆 ${ms}ms:'😅 ZU SPÄT'}</div>)}
-}else if(cur==='tap'&&ph==='go'){if(p===1)tp1++;else tp2++;bp(450,.02)}
-else if(cur==='timer'&&ph==='go'){
-if(p===1&&sp1===null){sp1=(performance.now()-st)/1000;bp(700,.08);p1.className='pad p1 c-idle';p1.innerHTML='🔒 GESTOPPT'}
-if(p===2&&sp2===null){sp2=(performance.now()-st)/1000;bp(700,.08);p2.className='pad p2 c-idle';p2.innerHTML='🔒 GESTOPPT'}
-if(sp1!==null&&sp2!==null){const w=Math.abs(5-sp1)<Math.abs(5-sp2)?1:2;win(w,<div class="big">${w===1?'🏆 NÄHER DRAN':'😅 DANEBEN'}</div><div class="sml">${sp1.toFixed(2)}s vs ${sp2.toFixed(2)}s</div>,<div class="big">${w===2?'🏆 NÄHER DRAN':'😅 DANEBEN'}</div><div class="sml">${sp2.toFixed(2)}s vs ${sp1.toFixed(2)}s</div>)}
-}else if(cur==='color'&&ph==='go'){const w=cm?p:(p===1?2:1);win(w,<div class="big">${w===1?'🏆 RICHTIG':'❌ FALLE!'}</div>,<div class="big">${w===2?'🏆 RICHTIG':'❌ FALLE!'}</div>)}
-else if(cur==='bomb'&&ph==='go'&&bh===p){bh=p===1?2:1;bp(750,.05);window.ub()}
-else if(cur==='target'&&ph==='go'){const w=(dp>=38&&dp<=54)?p:(p===1?2:1);win(w,<div class="big">${w===1?'🎯 TREFFER!':'❌ DANEBEN'}</div>,<div class="big">${w===2?'🎯 TREFFER!':'❌ DANEBEN'}</div>)}
+if(cur==='react'){if(ph==='wait')win(p===1?2:1,p===1?'❌ FEHLSTART':'🏆 PUNKT','',p===2?'❌ FEHLSTART':'🏆 PUNKT','');if(ph==='go'){const ms=Math.round(performance.now()-st);win(p,p===1?'🏆 '+ms+'ms':'😅 ZU SPÄT','',p===2?'🏆 '+ms+'ms':'😅 ZU SPÄT','')}}
+if(cur==='tap'&&ph==='go'){if(p===1)tp1++;else tp2++;bp(450,.02)}
+if(cur==='timer'&&ph==='go'){if(p===1&&sp1===null){sp1=(performance.now()-st)/1000;bp(700,.08);msg(p1,'c-idle','🔒 GESTOPPT')}if(p===2&&sp2===null){sp2=(performance.now()-st)/1000;bp(700,.08);msg(p2,'c-idle','🔒 GESTOPPT')}if(sp1!==null&&sp2!==null){const d1=Math.abs(5-sp1),d2=Math.abs(5-sp2),w=Math.min(d1,d2)===d1?1:2;win(w,w===1?'🏆 NÄHER DRAN':'😅 DANEBEN',sp1.toFixed(2)+'s vs '+sp2.toFixed(2)+'s',w===2?'🏆 NÄHER DRAN':'😅 DANEBEN',sp2.toFixed(2)+'s vs '+sp1.toFixed(2)+'s')}}
+if(cur==='bomb'&&ph==='go'&&bh===p){bh=p===1?2:1;bp(750,.05);window.ub()}
+if(cur==='target'&&ph==='go'){const w=Math.abs(dp-46)===Math.min(Math.abs(dp-46),8)?p:(p===1?2:1);win(w,w===1?'🎯 TREFFER!':'❌ DANEBEN','',w===2?'🎯 TREFFER!':'❌ DANEBEN','')}
 }
-p1.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hPad(1)});
-p2.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hPad(2)});
-
-
+p1.addEventListener('pointerdown',e=>{if(!e.target.classList.contains('opt'))hPad(1)});
+p2.addEventListener('pointerdown',e=>{if(!e.target.classList.contains('opt'))hPad(2)});
+</script></body></html>
