@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2-Spieler Party-Arena – 10 Minispiele</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
+    .screen { display: none; height: 100%; flex-direction: column; }
+    .screen.active { display: flex; }
+    .menu { padding: 14px; justify-content: space-between; overflow-y: auto; max-width: 520px; margin: 0 auto; width: 100%; }
+    .title { text-align: center; }
+    .title h1 { margin: 0; font-size: 1.65rem; background: linear-gradient(90deg, #a78bfa, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .scoreboard { display: flex; justify-content: space-around; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 8px; margin: 10px 0; }
+    .sb-box { text-align: center; }
+    .sb-box span { display: block; font-size: 0.72rem; color: #94a3b8; font-weight: 700; }
+    .sb-box strong { font-size: 1.5rem; color: #fbbf24; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .g-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
+    .g-card:active { transform: scale(0.96); border-color: #a855f7; }
+    .g-icon { font-size: 1.55rem; display: block; }
+    .g-name { font-weight: 800; font-size: 0.88rem; display: block; margin-top: 2px; }
+    .g-desc { font-size: 0.7rem; color: #94a3b8; display: block; }
+    .footer-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .f-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-weight: 700; font-size: 0.85rem; text-align: center; text-decoration: none; cursor: pointer; }
+    .pad { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; position: relative; transition: background 0.1s; overflow: hidden; }
+    .p2 { transform: rotate(180deg); border-bottom: 2px solid #1e293b; }
+    .bg-idle { background: #111827; }
+    .bg-wait { background: #991b1b; }
+    .bg-go { background: #10b981; color: #052e16; }
+    .bg-win { background: #2563eb; }
+    .bg-lose { background: #1e293b; opacity: 0.7; }
+    .big { font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
+    .mid { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+    .sml { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; font-weight: 600; }
+    .bar { height: 48px; background: #0f172a; border-top: 1px solid #334155; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; z-index: 10; }
+    .bar-btn { background: #1e293b; color: #fff; border: 1px solid #475569; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .bar-go { background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; }
+    .row { display: flex; gap: 8px; margin-top: 10px; width: 100%; max-width: 310px; justify-content: center; flex-wrap: wrap; }
+    .g-btn { flex: 1; min-width: 75px; padding: 12px 6px; background: #1e293b; border: 2px solid #475569; color: #fff; border-radius: 10px; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+    .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 260px; margin-top: 8px; }
+    .n-btn { padding: 12px; background: #1e293b; border: 2px solid #475569; color: #fff; border-radius: 10px; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
+    .n-btn.done { background: #10b981; border-color: #10b981; color: #052e16; }
+    .track { width: 85%; max-width: 280px; height: 26px; background: #1e293b; border-radius: 13px; position: relative; overflow: hidden; border: 2px solid #475569; margin: 10px 0; }
+    .zone { position: absolute; left: 42%; width: 16%; height: 100%; background: #10b981; }
+    .dot { position: absolute; top: 2px; width: 18px; height: 18px; background: #fbbf24; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div class="screen menu active" id="menuScreen">
+    <div>
+      <div class="title">
+        <h1>🎮 2-Spieler Arena (10 Games)</h1>
+      </div>
+      <div class="scoreboard">
+        <div class="sb-box"><span>SPIELER 1 (UNTEN)</span><strong id="tot1">0</strong></div>
+        <div class="sb-box"><span>SPIELER 2 (OBEN)</span><strong id="tot2">0</strong></div>
+      </div>
+      <div class="cards">
+        <div class="g-card" onclick="openGame('react')"><span class="g-icon">⚡</span><span class="g-name">1. Reaktion</span><span class="g-desc">Tippe bei Grün!</span></div>
+        <div class="g-card" onclick="openGame('tap')"><span class="g-icon">👆</span><span class="g-name">2. Tap-Battle</span><span class="g-desc">10s Dauerklicken</span></div>
+        <div class="g-card" onclick="openGame('timer')"><span class="g-icon">⏱️</span><span class="g-name">3. Blind-Timer</span><span class="g-desc">Stoppe bei 5,00s</span></div>
+        <div class="g-card" onclick="openGame('math')"><span class="g-icon">🧮</span><span class="g-name">4. Blitz-Mathe</span><span class="g-desc">Schnell rechnen</span></div>
+        <div class="g-card" onclick="openGame('color')"><span class="g-icon">🎨</span><span class="g-name">5. Farb-Falle</span><span class="g-desc">Wort = Farbe?</span></div>
+        <div class="g-card" onclick="openGame('nums')"><span class="g-icon">🔢</span><span class="g-name">6. Zahlen-Jagd</span><span class="g-desc">1 bis 6 der Reihe nach</span></div>
+        <div class="g-card" onclick="openGame('rps')"><span class="g-icon">✊</span><span class="g-name">7. Schere Stein</span><span class="g-desc">Geheim wählen</span></div>
+        <div class="g-card" onclick="openGame('bomb')"><span class="g-icon">💣</span><span class="g-name">8. Bomben-Ticker</span><span class="g-desc">Schieb sie weg!</span></div>
+        <div class="g-card" onclick="openGame('mem')"><span class="g-icon">🧠</span><span class="g-name">9. Blitz-Memory</span><span class="g-desc">Code merken</span></div>
+        <div class="g-card" onclick="openGame('target')"><span class="g-icon">🎯</span><span class="g-name">10. Ziel-Treffer</span><span class="g-desc">Triff die Mitte!</span></div>
+      </div>
+    </div>
+    <div class="footer-btns">
+      <button class="f-btn" onclick="resetAll()">🔄 Reset</button>
+      <a class="f-btn" href="https://buymeacoffee.com" target="_blank">☕ Support</a>
+    </div>
+  </div>
+
+  <div class="screen" id="gameScreen">
+    <div class="pad p2 bg-idle" id="pad2"></div>
+    <div class="bar">
+      <button class="bar-btn" onclick="backMenu()">⬅ Menü</button>
+      <span id="gameTitle" style="font-weight:800; font-size:0.85rem; color:#cbd5e1;">SPIEL</span>
+      <button class="bar-btn bar-go" id="actionBtn" onclick="startCurrent()">▶ START</button>
+    </div>
+    <div class="pad p1 bg-idle" id="pad1"></div>
+  </div>
+
+  <script>
+    let cur = '', phase = 'idle', tot =, tmr = null, iv = null, raf = null, startT = 0, audioCtx = null;
+    let taps =, stops = [null, null], ans = 0, colorMatch = false, nextN =, rpsPick = [null, null], bombHolder = 1, memCode = '', dotPos = 0, dotDir = 1;
+    const p1 = document.getElementById('pad1'), p2 = document.getElementById('pad2'), actBtn = document.getElementById('actionBtn');
+
+    function beep(f, d) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.setValueAtTime(f, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch(e){}
+    }
+
+    function winRound(pl, t1, t2) {
+      clearAll(); phase = 'idle'; beep(880, 0.25);
+      actBtn.style.visibility = 'visible'; actBtn.textContent = '🔄 NOCHMAL';
+      if (pl === 1 || pl === 2) {
+        tot[pl - 1]++;
+        document.getElementById('tot1').textContent = tot[0];
+        document.getElementById('tot2').textContent = tot[1];
+      }
+      p1.className = 'pad p1 ' + (pl === 1 ? 'bg-win' : (pl === 2 ? 'bg-lose' : 'bg-idle'));
+      p2.className = 'pad p2 ' + (pl === 2 ? 'bg-win' : (pl === 1 ? 'bg-lose' : 'bg-idle'));
+      p1.innerHTML = t1; p2.innerHTML = t2 || t1;
+    }
+
+    function resetAll() { tot =; document.getElementById('tot1').textContent = '0'; document.getElementById('tot2').textContent = '0'; }
+    function clearAll() { clearTimeout(tmr); clearInterval(iv); cancelAnimationFrame(raf); }
+    function backMenu() { clearAll(); phase = 'idle'; document.getElementById('gameScreen').classList.remove('active'); document.getElementById('menuScreen').classList.add('active'); }
+    function setPads(cls, h1, h2) { p1.className = 'pad p1 ' + cls; p2.className = 'pad p2 ' + cls; p1.innerHTML = h1; p2.innerHTML = h2 || h1; }
+
+    function openGame(g) {
+      cur = g; phase = 'idle'; clearAll();
+      document.getElementById('menuScreen').classList.remove('active');
+      document.getElementById('gameScreen').classList.add('active');
+      actBtn.style.visibility = 'visible'; actBtn.textContent = '▶ START';
+      const titles = { react:'⚡ REAKTION', tap:'👆 TAP-BATTLE', timer:'⏱️ BLIND-TIMER', math:'🧮 BLITZ-MATHE', color:'🎨 FARB-FALLE', nums:'🔢 ZAHLEN-JAGD', rps:'✊ SCHERE STEIN', bomb:'💣 BOMBE', mem:'🧠 MEMORY', target:'🎯 ZIEL-TREFFER' };
+      document.getElementById('gameTitle').textContent = titles[g];
+Verwende Code mit Vorsicht.
+setPads('bg-idle', 'SPIELER 1Tippe oben auf START', 'SPIELER 2Bereit machen...');
+}
+function startCurrent() {
+clearAll(); actBtn.style.visibility = 'hidden';
+if (cur === 'react') {
+phase = 'wait'; beep(300, 0.1);
+setPads('bg-wait', 'WARTE AUF GRÜN...Nicht zu früh tippen!');
+tmr = setTimeout(() => { phase = 'go'; startT = performance.now(); beep(880, 0.2); setPads('bg-go', 'JETZT TIPPEN! ⚡'); }, 1500 + Math.random() * 3000);
+} else if (cur === 'tap') {
+taps =; phase = 'go'; let left = 10.0; beep(600, 0.12);
+const rTap = () => setPads('bg-go', <div class="big">${taps[0]}</div><div class="sml">${left.toFixed(1)}s – TIPPEN!</div>, <div class="big">${taps[1]}</div><div class="sml">${left.toFixed(1)}s – TIPPEN!</div>);
+rTap();
+iv = setInterval(() => {
+left -= 0.1;
+if (left <= 0) {
+const w = taps[0] > taps[1] ? 1 : (taps[1] > taps[0] ? 2 : 0);
+winRound(w, <div class="big">${w===1?'🏆 GEWONNEN':(w===2?'😅 VERLOREN':'🤝 GLEICH')}</div><div class="mid">${taps[0]} : ${taps[1]}</div>, <div class="big">${w===2?'🏆 GEWONNEN':(w===1?'😅 VERLOREN':'🤝 GLEICH')}</div><div class="mid">${taps[1]} : ${taps[0]}</div>);
+} else rTap();
+}, 100);
+} else if (cur === 'timer') {
+stops = [null, null]; phase = 'go'; startT = performance.now(); beep(550, 0.12);
+setPads('bg-wait', '5,00 SEK.Uhr läuft unsichtbar – tippe bei 5s!');
+} else if (cur === 'math') {
+phase = 'go'; beep(650, 0.12);
+const a = 5 + Math.floor(Math.random()*13), b = 4 + Math.floor(Math.random()11), mul = Math.random() > 0.5;
+const q = mul ? ${a} × ${b} : ${a+18} + ${b+14}; ans = mul ? ab : a+b+32;
+const opts = [ans, ans+2, ans-3].sort(() => Math.random()-0.5);
+const h = (pl) => <div class="big">${q} = ?</div><div class="row">${opts.map(o=>${o}).join('')}</div>;
+setPads('bg-idle', h(1), h(2));
+} else if (cur === 'color') {
+phase = 'go'; beep(600, 0.12);
+const cols = [{n:'ROT',c:'#ef4444'},{n:'BLAU',c:'#3b82f6'},{n:'GRÜN',c:'#10b981'},{n:'GELB',c:'#fbbf24'}];
+const wObj = cols[Math.floor(Math.random()*4)], cObj = Math.random() > 0.45 ? wObj : cols[Math.floor(Math.random()*4)];
+colorMatch = (wObj.n === cObj.n);
+const h = <div class="sml">Stimmt Wort = Farbe?</div><div class="big" style="color:${cObj.c};margin-top:6px;">${wObj.n}</div><div class="sml">${colorMatch?'Tippe JETZT!':'NICHT tippen!'}</div>;
+setPads('bg-idle', <div class="sml">Stimmt Wort = Farbe?</div><div class="big" style="color:${cObj.c};margin-top:6px;">${wObj.n}</div><div class="sml">Tippe NUR wenn es stimmt!</div>);
+tmr = setTimeout(() => { if (phase === 'go') winRound(0, '⏱️ ZEIT UM!Nächste Runde starten'); }, 2600);
+} else if (cur === 'nums') {
+phase = 'go'; nextN =; beep(650, 0.12);
+const mkGrid = (pl) => {
+const arr = [1,2,3,4,5,6].sort(() => Math.random()-0.5);
+return <div class="sml">Tippe 1 → 6!</div><div class="num-grid">${arr.map(n=>${n}).join('')}</div>;
+};
+setPads('bg-idle', mkGrid(1), mkGrid(2));
+} else if (cur === 'rps') {
+phase = 'go'; rpsPick = [null, null]; beep(600, 0.12);
+const h = (pl) => <div class="sml">Wähle geheim:</div><div class="row"><button class="g-btn" onclick="pickRps(${pl},'✊')">✊</button><button class="g-btn" onclick="pickRps(${pl},'✋')">✋</button><button class="g-btn" onclick="pickRps(${pl},'✌️')">✌️</button></div>;
+setPads('bg-idle', h(1), h(2));
+} else if (cur === 'bomb') {
+phase = 'go'; bombHolder = Math.random() > 0.5 ? 1 : 2;
+const renderBomb = () => {
+p1.className = 'pad p1 ' + (bombHolder===1?'bg-wait':'bg-idle');
+p2.className = 'pad p2 ' + (bombHolder===2?'bg-wait':'bg-idle');
+p1.innerHTML = bombHolder===1 ? '💣TIPPE ZUM WEGSCHIEBEN!' : '😌 SICHER';
+p2.innerHTML = bombHolder===2 ? '💣TIPPE ZUM WEGSCHIEBEN!' : '😌 SICHER';
+};
+renderBomb();
+iv = setInterval(() => beep(bombHolder===1?420:520, 0.05), 350);
+tmr = setTimeout(() => {
+const w = bombHolder === 1 ? 2 : 1;
+winRound(w, <div class="big">${w===1?'🏆 ÜBERLEBT!':'💥 BOOM!'}</div>, <div class="big">${w===2?'🏆 ÜBERLEBT!':'💥 BOOM!'}</div>);
+}, 5000 + Math.random() * 4000);
+window.updBomb = renderBomb;
+} else if (cur === 'mem') {
+phase = 'wait'; memCode = String(1000 + Math.floor(Math.random()*9000)); beep(600, 0.15);
+setPads('bg-wait', <div class="sml">MERKE DIR DEN CODE:</div><div class="big" style="letter-spacing:4px;">${memCode}</div>);
+tmr = setTimeout(() => {
+phase = 'go'; beep(800, 0.12);
+const f1 = String(1000 + Math.floor(Math.random()*9000)), f2 = String(1000 + Math.floor(Math.random()*9000));
+const opts = [memCode, f1, f2].sort(() => Math.random()-0.5);
+const h = (pl) => <div class="sml">Welcher Code war es?</div><div class="row">${opts.map(o=>${o}).join('')}</div>;
+setPads('bg-idle', h(1), h(2));
+}, 1600);
+} else if (cur === 'target') {
+phase = 'go'; dotPos = 0; dotDir = 1; beep(600, 0.12);
+const h = (pl) => <div class="sml">Tippe in der grünen Mitte!</div><div class="track"><div class="zone"></div><div class="dot" id="dot_${pl}"></div></div>;
+setPads('bg-idle', h(1), h(2));
+function step() {
+dotPos += dotDir * 2.4;
+if (dotPos >= 92 || dotPos <= 0) dotDir *= -1;
+const d1 = document.getElementById('dot_1'), d2 = document.getElementById('dot_2');
+if (d1) d1.style.left = dotPos + '%'; if (d2) d2.style.left = dotPos + '%';
+if (phase === 'go') raf = requestAnimationFrame(step);
+}
+raf = requestAnimationFrame(step);
+}
+}
+function pickMath(pl, v) { if (cur==='math' && phase==='go') winRound(v===ans?pl:(pl===1?2:1), <div class="big">${(v===ans?pl:(pl===1?2:1))===1?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">Lösung: ${ans}</div>, <div class="big">${(v===ans?pl:(pl===1?2:1))===2?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">Lösung: ${ans}</div>); }
+function pickMem(pl, v) { if (cur==='mem' && phase==='go') winRound(v===memCode?pl:(pl===1?2:1), <div class="big">${(v===memCode?pl:(pl===1?2:1))===1?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">Code: ${memCode}</div>, <div class="big">${(v===memCode?pl:(pl===1?2:1))===2?'🏆 RICHTIG':'❌ FALSCH'}</div><div class="sml">Code: ${memCode}</div>); }
+function tapNum(pl, n) {
+if (cur!=='nums' || phase!=='go') return;
+if (n === nextN[pl-1]) {
+beep(400 + n*70, 0.05);
+document.getElementById(nb_${pl}_${n}).classList.add('done');
+nextN[pl-1]++;
+if (nextN[pl-1] > 6) winRound(pl, <div class="big">${pl===1?'🏆 SCHNELLER!':'😅 ZU LANGSAM'}</div>, <div class="big">${pl===2?'🏆 SCHNELLER!':'😅 ZU LANGSAM'}</div>);
+} else beep(150, 0.1);
+}
+function pickRps(pl, sym) {
+if (cur!=='rps' || phase!=='go' || rpsPick[pl-1]) return;
+rpsPick[pl-1] = sym; beep(650, 0.08);
+const pad = pl===1?p1:p2; pad.innerHTML = '🔒 GEWÄHLTWarte auf Gegner...';
+if (rpsPick[0] && rpsPick[1]) {
+const [a, b] = rpsPick; let w = 0;
+if ((a==='✊'&&b==='✌️')||(a==='✋'&&b==='✊')||(a==='✌️'&&b==='✋')) w = 1;
+else if (a !== b) w = 2;
+winRound(w, <div class="big">${a} vs ${b}</div><div class="mid">${w===1?'🏆 GEWONNEN':(w===2?'😅 VERLOREN':'🤝 UNENTSCHIEDEN')}</div>, <div class="big">${b} vs ${a}</div><div class="mid">${w===2?'🏆 GEWONNEN':(w===1?'😅 VERLOREN':'🤝 UNENTSCHIEDEN')}</div>);
+}
+}
+function handlePad(pl) {
+if (cur === 'react') {
+if (phase === 'wait') winRound(pl===1?2:1, <div class="big">${pl===1?'❌ FEHLSTART':'🏆 PUNKT!'}</div>, <div class="big">${pl===2?'❌ FEHLSTART':'🏆 PUNKT!'}</div>);
+else if (phase === 'go') { const ms = Math.round(performance.now()-startT); winRound(pl, <div class="big">${pl===1?🏆 ${ms} ms:'😅 ZU LANGSAM'}</div>, <div class="big">${pl===2?🏆 ${ms} ms:'😅 ZU LANGSAM'}</div>); }
+} else if (cur === 'tap' && phase === 'go') {
+taps[pl-1]++; beep(400 + taps[pl-1]*6, 0.02);
+} else if (cur === 'timer' && phase === 'go' && stops[pl-1] === null) {
+stops[pl-1] = (performance.now()-startT)/1000; beep(700, 0.08);
+const pad = pl===1?p1:p2; pad.className = pad p${pl} bg-idle; pad.innerHTML = '🔒 GESTOPPTWarte auf Gegner...';
+if (stops[0] !== null && stops[1] !== null) {
+const w = Math.abs(5-stops[0]) < Math.abs(5-stops[1]) ? 1 : 2;
+winRound(w, <div class="big">${w===1?'🏆 NÄHER DRAN':'😅 DANEBEN'}</div><div class="sml">${stops[0].toFixed(2)}s vs ${stops[1].toFixed(2)}s</div>, <div class="big">${w===2?'🏆 NÄHER DRAN':'😅 DANEBEN'}</div><div class="sml">${stops[1].toFixed(2)}s vs ${stops[0].toFixed(2)}s</div>);
+}
+} else if (cur === 'color' && phase === 'go') {
+const w = colorMatch ? pl : (pl===1?2:1);
+winRound(w, <div class="big">${w===1?'🏆 RICHTIG!':'❌ FALLE!'}</div>, <div class="big">${w===2?'🏆 RICHTIG!':'❌ FALLE!'}</div>);
+} else if (cur === 'bomb' && phase === 'go' && bombHolder === pl) {
+bombHolder = pl === 1 ? 2 : 1; beep(750, 0.05); window.updBomb();
+} else if (cur === 'target' && phase === 'go') {
+const hit = (dotPos >= 38 && dotPos <= 54);
+const w = hit ? pl : (pl===1?2:1);
+winRound(w, <div class="big">${w===1?'🎯 VOLTREFFER!':'❌ DANEBEN!'}</div>, <div class="big">${w===2?'🎯 VOLTREFFER!':'❌ DANEBEN!'}</div>);
+}
+}
+p1.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) handlePad(1); });
+p2.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) handlePad(2); });
+
+
